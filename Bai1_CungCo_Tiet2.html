@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/tone@14.9.15/build/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #c8d8e8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        .correct {
+            background-color: #48bb78 !important;
+            color: white !important;
+            transform: scale(1.05);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .incorrect {
+            background-color: #f56565 !important;
+            color: white !important;
+            transform: scale(1.05);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .answer-button:hover:not(.disabled) {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .pulse {
+            animation: pulse-animation 1s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="p-4">
+
+<div id="quiz-container" class="bg-white rounded-3xl shadow-2xl p-8 max-w-xl w-full text-center">
+    <div id="question-area">
+        <h2 id="question-text" class="text-2xl md:text-3xl font-bold mb-6 text-gray-800"></h2>
+        <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+    
+    <div id="feedback-area" class="mt-8 hidden">
+        <p id="feedback-message" class="text-xl md:text-2xl font-semibold mb-2"></p>
+        <p id="feedback-rationale" class="text-base text-gray-600 italic"></p>
+        <button id="next-button" class="mt-4 px-6 py-3 bg-blue-500 text-white font-bold rounded-full shadow-lg hover:bg-blue-600 transition-colors duration-300 transform hover:scale-105 hidden">Tiếp theo</button>
+        <button id="restart-button" class="mt-4 px-6 py-3 bg-blue-500 text-white font-bold rounded-full shadow-lg hover:bg-blue-600 transition-colors duration-300 transform hover:scale-105 hidden">Làm lại</button>
+    </div>
+</div>
+
+<script>
+    // Constants and state
+    const questions = [
+        {
+            question: "Hệ chuyên gia MYCIN trong y học sử dụng tri thức dưới dạng:",
+            options: ["Luật suy diễn.", "Mạng xã hội.", "Cơ sở dữ liệu hình ảnh.", "Bộ nhớ điện toán đám mây."],
+            correctAnswer: 0,
+            rationale: "MYCIN là một trong những hệ chuyên gia đầu tiên, sử dụng các luật suy diễn (if-then rules) để chẩn đoán và đưa ra phác đồ điều trị."
+        },
+        {
+            question: "Robot Asimo là ví dụ về AI vì có khả năng:",
+            options: ["Tự tính toán tài chính.", "Điều khiển từ xa bằng sóng radio.", "Di chuyển bằng hai chân, nhận dạng hình ảnh và tiếng nói.", "Tự động sao lưu dữ liệu."],
+            correctAnswer: 2,
+            rationale: "Khả năng di chuyển linh hoạt và nhận dạng là những đặc điểm nổi bật của Asimo, thể hiện trí tuệ nhân tạo trong robot."
+        },
+        {
+            question: "Đặc trưng nào của AI giúp trợ lí ảo như Siri hiểu được yêu cầu của người dùng?",
+            options: ["Khả năng học", "Khả năng nhận thức", "Khả năng hiểu ngôn ngữ", "Khả năng lưu trữ"],
+            correctAnswer: 2,
+            rationale: "Đây là đặc trưng cốt lõi của Trí tuệ nhân tạo (AI) cho phép các trợ lý ảo như Siri có thể phân tích và diễn giải ngôn ngữ tự nhiên của con người."
+        },
+        {
+            question: "Ứng dụng nhận dạng chữ viết tay thường được sử dụng trong lĩnh vực nào?",
+            options: ["Trò chơi điện tử", "Xử lí hóa đơn và tài liệu thương mại điện tử", "Tìm kiếm trên mạng xã hội", "Điều khiển robot công nghiệp."],
+            correctAnswer: 1,
+            rationale: "Công nghệ này giúp số hóa và xử lý tự động các tài liệu giấy, hóa đơn viết tay, giúp tiết kiệm thời gian và công sức."
+        },
+        {
+            question: "Mục tiêu chính của việc phát triển AI là gì?",
+            options: ["Giúp con người không cần học tập.", "Xây dựng phần mềm có đặc trưng trí tuệ giống con người.", "Thay thế hoàn toàn con người trong mọi lĩnh vực.", "Chỉ tập trung vào trò chơi điện tử."],
+            correctAnswer: 1,
+            rationale: "Mục tiêu cốt lõi của AI là tạo ra các hệ thống máy tính có khả năng suy nghĩ, học hỏi và giải quyết vấn đề tương tự như con người."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let nextQuestionTimeout;
+    let shuffledOptionsAndAnswer; // Biến toàn cục để lưu trữ câu trả lời đã xáo trộn
+
+    // DOM Elements
+    const questionText = document.getElementById('question-text');
+    const answersContainer = document.getElementById('answers-container');
+    const feedbackArea = document.getElementById('feedback-area');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const feedbackRationale = document.getElementById('feedback-rationale');
+    const nextButton = document.getElementById('next-button');
+    const restartButton = document.getElementById('restart-button');
+
+    // Audio setup
+    const correctSynth = new Tone.Synth().toDestination();
+    const incorrectSynth = new Tone.MembraneSynth().toDestination();
+
+    // Functions
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const currentQuestion = questions[currentQuestionIndex];
+        questionText.textContent = `Câu ${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+        answersContainer.innerHTML = '';
+        feedbackArea.classList.add('hidden');
+        feedbackRationale.textContent = '';
+        answersContainer.classList.remove('pointer-events-none'); // Enable buttons
+        nextButton.classList.add('hidden');
+
+        // Tạo một mảng tạm thời với các đối tượng chứa văn bản và trạng thái đúng/sai
+        shuffledOptionsAndAnswer = currentQuestion.options.map((option, index) => ({
+            text: option,
+            isCorrect: index === currentQuestion.correctAnswer
+        }));
+
+        // Xáo trộn mảng
+        shuffleArray(shuffledOptionsAndAnswer);
+
+        // Hiển thị các nút đáp án đã được xáo trộn
+        shuffledOptionsAndAnswer.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.textContent = option.text;
+            button.classList.add(
+                'answer-button', 'w-full', 'px-6', 'py-4', 'bg-gray-100', 'text-gray-800', 
+                'font-semibold', 'rounded-xl', 'shadow-md', 'transition-all', 'duration-300'
+            );
+            button.addEventListener('click', () => checkAnswer(index));
+            answersContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        answersContainer.classList.add('pointer-events-none'); // Disable buttons after selection
+
+        const selectedOption = shuffledOptionsAndAnswer[selectedIndex];
+        const buttons = answersContainer.querySelectorAll('.answer-button');
+        
+        // Tìm đáp án đúng trong mảng đã xáo trộn
+        const correctIndex = shuffledOptionsAndAnswer.findIndex(option => option.isCorrect);
+
+        if (selectedOption.isCorrect) {
+            score++;
+            buttons[selectedIndex].classList.add('correct');
+            correctSynth.triggerAttackRelease("C4", "8n");
+            feedbackMessage.textContent = "Bạn giỏi lắm, CHÚC MỪNG BẠN!";
+            feedbackRationale.textContent = questions[currentQuestionIndex].rationale;
+            feedbackMessage.classList.add('text-green-600', 'pulse');
+        } else {
+            buttons[selectedIndex].classList.add('incorrect');
+            buttons[correctIndex].classList.add('correct');
+            incorrectSynth.triggerAttackRelease("C2", "8n");
+            feedbackMessage.textContent = "Rất tiếc, MAY MẮN LẦN SAU!";
+            feedbackRationale.textContent = "";
+            feedbackMessage.classList.add('text-red-600');
+        }
+
+        feedbackArea.classList.remove('hidden');
+        nextButton.classList.remove('hidden');
+
+        // Automatic transition after 45 seconds
+        nextQuestionTimeout = setTimeout(goToNextQuestion, 45000); 
+    }
+
+    function goToNextQuestion() {
+        clearTimeout(nextQuestionTimeout);
+        currentQuestionIndex++;
+        feedbackMessage.classList.remove('pulse', 'text-green-600', 'text-red-600');
+        loadQuestion();
+    }
+
+    function showResults() {
+        // Clear previous feedback
+        feedbackMessage.textContent = '';
+        feedbackRationale.textContent = '';
+        feedbackArea.classList.remove('hidden');
+
+        const totalQuestions = questions.length;
+        let finalComment = "";
+
+        // Determine comment based on score
+        if (score === totalQuestions) {
+            finalComment = "Chúc mừng! Bạn thật sự rất am hiểu về AI. Bạn là một chuyên gia!";
+        } else if (score >= totalQuestions / 2) {
+            finalComment = "Rất tốt! Bạn có kiến thức vững vàng về AI.";
+        } else {
+            finalComment = "Bạn cần ôn tập thêm! Đừng nản lòng, hãy làm lại nhé.";
+        }
+        
+        questionText.textContent = `Bạn đã hoàn thành bài thi!`;
+        answersContainer.innerHTML = `<p class="text-2xl font-bold">Điểm của bạn: ${score} / ${totalQuestions}</p>`;
+        feedbackMessage.textContent = finalComment;
+        feedbackMessage.classList.add('text-blue-600');
+        restartButton.classList.remove('hidden');
+        nextButton.classList.add('hidden');
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        restartButton.classList.add('hidden');
+        loadQuestion();
+    }
+
+    // Event listeners
+    nextButton.addEventListener('click', goToNextQuestion);
+    restartButton.addEventListener('click', restartQuiz);
+
+    // Initial load
+    window.onload = loadQuestion;
+
+</script>
+
+</body>
+</html>
