@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện tập Tiếng Anh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 1rem auto;
+            padding: 1rem;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .question-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .question-item:last-child {
+            border-bottom: none;
+        }
+        .correct {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .incorrect {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .explanation {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #475569;
+        }
+        .button {
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        .mcq-option {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .mcq-option:hover {
+            background-color: #f0f4f8;
+        }
+        .mcq-option input[type="radio"]:checked + span {
+            font-weight: 600;
+            color: #1d4ed8;
+        }
+        .fill-in-input {
+            display: inline-block;
+            width: auto;
+            min-width: 4rem;
+            max-width: 100%;
+            margin: 0 0.25rem;
+            padding: 0 0.5rem;
+            border-bottom: 2px solid #94a3b8;
+            font-size: 1rem;
+            color: #1f2937;
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .container {
+                margin: 2rem auto;
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+<div class="container mx-auto p-4">
+    <h1 class="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-800">Luyện tập Tiếng Anh</h1>
+    <div id="questions-container" class="space-y-4">
+        <!-- Questions will be rendered here by JavaScript -->
+    </div>
+    <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 mt-8">
+        <button id="check-button" class="button bg-blue-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 text-base">
+            Kiểm tra đáp án
+        </button>
+        <button id="reset-button" class="button bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-50 text-base">
+            Làm lại
+        </button>
+    </div>
+    <div id="results-container" class="mt-8 p-4 bg-gray-50 border border-gray-200 rounded-lg hidden">
+        <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-center">Kết quả</h2>
+        <div id="score" class="text-lg font-medium text-center mb-4"></div>
+        <div id="feedback-list" class="space-y-4"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const questions = [
+            // PART 1
+            { id: 1, type: 'reorder', text: 'I like / football / the rain. / playing / in', correctAnswer: 'I like playing football in the rain.', explanation: 'Tôi thích chơi bóng đá dưới trời mưa.' },
+            { id: 2, type: 'reorder', text: 'the / are / in / My toys / brown box.', correctAnswer: 'My toys are in the brown box.', explanation: 'Đồ chơi của tôi ở trong hộp màu nâu.' },
+            { id: 3, type: 'fill_in', text: 'My uncle has to work hard from 5 in the morning _ _ 7 in the evening.', correctAnswer: 'to', explanation: 'Sử dụng "from... to..." để chỉ khoảng thời gian (từ... đến...).' },
+            { id: 4, type: 'mcq', text: 'Odd one out:', options: ['A. uncle', 'B. aunt', 'C. father', 'D. friend'], correctAnswer: 'D', explanation: 'Uncle, aunt, và father là các thành viên trong gia đình. Friend (bạn bè) không thuộc gia đình.' },
+            { id: 5, type: 'mcq', text: 'He likes playing sports ... football and tennis.', options: ['A. such as', 'B. such like', 'C. sample', 'D. example'], correctAnswer: 'A', explanation: 'Sử dụng "such as" để đưa ra ví dụ (chẳng hạn như).' },
+            { id: 6, type: 'reorder', text: 'is / When / your / birthday?', correctAnswer: 'When is your birthday?', explanation: 'Khi nào là sinh nhật của bạn?' },
+            { id: 7, type: 'reorder', text: 'me? / you / write / to / Can', correctAnswer: 'Can you write to me?', explanation: 'Bạn có thể viết thư cho tôi không?' },
+            { id: 8, type: 'fill_in', text: 'Is it a r_ _nd box? – No, it is a square box.', correctAnswer: 'ound', explanation: 'Tính từ "round" (tròn) mô tả hình dạng.' },
+            { id: 9, type: 'fill_in', text: 'Ha can dance _ _ _ cannot play football.', correctAnswer: 'but', explanation: 'Từ "but" (nhưng) dùng để nối hai ý đối lập.' },
+            { id: 10, type: 'mcq', text: 'What time is it? – It ... four fifteen.', options: ['A. is', 'B. has', 'C. at', 'D. in'], correctAnswer: 'A', explanation: 'Để nói về thời gian, ta dùng cấu trúc "It is..." (Bây giờ là...).' },
+            { id: 11, type: 'reorder', text: 'Mr Smith / a lot of / grows / vegetable / in his garden.', correctAnswer: 'Mr Smith grows a lot of vegetable in his garden.', explanation: 'Ông Smith trồng rất nhiều rau trong vườn của mình.' },
+            { id: 12, type: 'reorder', text: 'four seasons / our country. / in / are / There', correctAnswer: 'There are four seasons in our country.', explanation: 'Đất nước của chúng tôi có bốn mùa.' },
+            { id: 13, type: 'fill_in', text: 'How _ _ _ is he? – He is 10 years old.', correctAnswer: 'old', explanation: 'Câu hỏi "How old is he?" dùng để hỏi tuổi (Anh ấy bao nhiêu tuổi?).' },
+            { id: 14, type: 'mcq', text: 'What a ... doll! My children like it very much.', options: ['A. better', 'B. lovely', 'C. awful', 'D. expensive'], correctAnswer: 'B', explanation: '"Lovely" (đáng yêu) là tính từ phù hợp để miêu tả một con búp bê được yêu thích.' },
+            { id: 15, type: 'mcq', text: "Don't write ... the walls.", options: ['A. on', 'B. at', 'C. in', 'D. to'], correctAnswer: 'A', explanation: 'Sử dụng giới từ "on" khi viết trên bề mặt (trên tường).' },
+            { id: 16, type: 'reorder', text: 'and / dance. / swim / My brother / can', correctAnswer: 'My brother can swim and dance.', explanation: 'Anh trai tôi có thể bơi và nhảy.' },
+            { id: 17, type: 'reorder', text: 'Where / are / from? / you', correctAnswer: 'Where are you from?', explanation: 'Bạn đến từ đâu?' },
+            { id: 18, type: 'fill_in', text: 'There are _ _ _ _ fingers is one hand.', correctAnswer: 'five', explanation: 'Có năm ngón tay trên một bàn tay.' },
+            { id: 19, type: 'fill_in', text: 'My brother is seven _ _ _ _ _ old.', correctAnswer: 'years', explanation: 'Cấu trúc "seven years old" (bảy tuổi).' },
+            { id: 20, type: 'reorder', text: 'your / please. / me / pen, / Show', correctAnswer: 'Show me your pen, please.', explanation: 'Làm ơn cho tôi xem cây bút của bạn.' },
+            // PART 2
+            { id: 21, type: 'reorder', text: 'go to / don\'t / school / on Sunday. / I', correctAnswer: 'I don\'t go to school on Sunday.', explanation: 'Tôi không đi học vào Chủ Nhật.' },
+            { id: 22, type: 'fill_in', text: 'Go _ _ the door, please.', correctAnswer: 'to', explanation: 'Sử dụng "go to" (đi đến) để chỉ hướng di chuyển.' },
+            { id: 23, type: 'mcq', text: 'Thank you very ... .', options: ['A. much', 'B. so', 'C. many', 'D. too'], correctAnswer: 'A', explanation: 'Cụm từ "Thank you very much" (Cảm ơn bạn rất nhiều) là cách diễn đạt phổ biến.' },
+            { id: 24, type: 'mcq', text: 'February is the ... month of the year.', options: ['A. first', 'B. second', 'C. third', 'D. four'], correctAnswer: 'B', explanation: 'Tháng Hai là tháng thứ hai trong năm. "Second" là số thứ tự.' },
+            { id: 25, type: 'reorder', text: 'My mother\'s / in / birthday / is / February.', correctAnswer: 'My mother\'s birthday is in February.', explanation: 'Sinh nhật của mẹ tôi vào tháng Hai.' },
+            { id: 26, type: 'fill_in', text: 'I often write to Jack and tell him _ _ _ _ _ my school.', correctAnswer: 'about', explanation: 'Sử dụng "tell him about" để nói về điều gì đó (kể cho anh ấy nghe về...).' },
+            { id: 27, type: 'fill_in', text: 'Listen _ _ the teacher, please.', correctAnswer: 'to', explanation: 'Cụm động từ "listen to" (lắng nghe).' },
+            { id: 28, type: 'mcq', text: "I'm from France. ... you?", options: ['A. Too', 'B. This', 'C. That', 'D. And'], correctAnswer: 'D', explanation: 'Sử dụng "And you?" để hỏi lại câu hỏi tương tự (Còn bạn thì sao?).' },
+            { id: 29, type: 'mcq', text: 'What would you ... to drink? – Orange juice, please.', options: ['A. have', 'B. like', 'C. do', 'D. take'], correctAnswer: 'B', explanation: 'Cấu trúc "Would you like...?" dùng để mời (Bạn có muốn...?).' },
+            { id: 30, type: 'reorder', text: 'birthday / is / September. / not in / My brother', correctAnswer: 'My brother\'s birthday is not in September.', explanation: 'Sinh nhật của anh trai tôi không phải vào tháng Chín.' },
+            { id: 31, type: 'reorder', text: 'My / not / is / school / big.', correctAnswer: 'My school is not big.', explanation: 'Trường học của tôi không lớn.' },
+            { id: 32, type: 'fill_in', text: 'Take o_t your pen, children.', correctAnswer: 'u', explanation: 'Cụm động từ "take out" (lấy ra).' },
+            { id: 33, type: 'fill_in', text: 'My new pencils are _ _ the table.', correctAnswer: 'on', explanation: 'Sử dụng giới từ "on" để chỉ vị trí (ở trên bàn).' },
+            { id: 34, type: 'mcq', text: 'My class is ... 7 a.m ... 11 a.m every day.', options: ['A. between / from', 'B. from / in', 'C. from / to', 'D. at / at'], correctAnswer: 'C', explanation: 'Sử dụng "from... to..." để chỉ khoảng thời gian (từ... đến...).' },
+            { id: 35, type: 'mcq', text: 'Odd one out:', options: ['A. Vietnamese', 'B. Japanese', 'C. America', 'D. English'], correctAnswer: 'C', explanation: 'Vietnamese, Japanese, và English là tên quốc tịch. America (Châu Mỹ) là một châu lục.' },
+            { id: 36, type: 'reorder', text: 'has / got / Jack / Maths? / How often', correctAnswer: 'How often has Jack got Maths?', explanation: 'Jack có môn Toán thường xuyên không?' },
+            { id: 37, type: 'reorder', text: 'are / Where / children? / the', correctAnswer: 'Where are the children?', explanation: 'Những đứa trẻ đang ở đâu?' },
+            { id: 38, type: 'fill_in', text: 'Every day, I get up early to _ _ morning exercises.', correctAnswer: 'do', explanation: 'Cụm từ "do morning exercises" (tập thể dục buổi sáng).' },
+            { id: 39, type: 'fill_in', text: 'Would you _ _ _ _ some milk? – No, thanks.', correctAnswer: 'like', explanation: 'Cấu trúc "Would you like...?" dùng để mời (Bạn có muốn...?).' },
+            { id: 40, type: 'mcq', text: 'Mr. Winsor is from … . He’s English.', options: ['A. England', 'B. Singapore', 'C. Australia', 'D. China'], correctAnswer: 'A', explanation: '"English" là quốc tịch, tương ứng với quốc gia "England" (nước Anh).' },
+            // PART 3
+            { id: 41, type: 'mcq', text: '… are these? – They’re my toys.', options: ['A. Who', 'B. What', 'C. How', 'D. Where'], correctAnswer: 'B', explanation: 'Câu trả lời nói về đồ vật ("my toys"), vì vậy câu hỏi phải dùng "What" (Cái gì).' },
+            { id: 42, type: 'reorder', text: 'many / apples / How / do you / need?', correctAnswer: 'How many apples do you need?', explanation: 'Bạn cần bao nhiêu quả táo?' },
+            { id: 43, type: 'reorder', text: 'favourite / My / is / Informatics. / subject', correctAnswer: 'My favourite subject is Informatics.', explanation: 'Môn học yêu thích của tôi là Tin học.' },
+            { id: 44, type: 'fill_in', text: 'It’s s_ _ wy today.', correctAnswer: 'now', explanation: 'Tính từ "snowy" (có tuyết).' },
+            { id: 45, type: 'mcq', text: 'He can play football … he can’t dance.', options: ['A. but', 'B. and', 'C. because', 'D. or'], correctAnswer: 'A', explanation: 'Hai vế câu có ý nghĩa đối lập nhau (chơi được bóng đá nhưng không nhảy được), vì vậy dùng "but" (nhưng).' },
+            { id: 46, type: 'mcq', text: 'These pens … expensive.', options: ['A. are', 'B. have', 'C. is', 'D. don’t'], correctAnswer: 'A', explanation: 'Chủ ngữ "These pens" (số nhiều) đi với động từ to be "are".' },
+            { id: 47, type: 'reorder', text: 'and Peter / are / friends. / my / Linda', correctAnswer: 'Linda and Peter are my friends.', explanation: 'Linda và Peter là bạn của tôi.' },
+            { id: 48, type: 'reorder', text: 'France. / friends / are / Her / from', correctAnswer: 'Her friends are from France.', explanation: 'Bạn bè của cô ấy đến từ Pháp.' },
+            { id: 49, type: 'fill_in', text: 'What d_ _ _ is it today? – It’s October the tenth.', correctAnswer: 'ate', explanation: 'Câu hỏi "What date is it today?" dùng để hỏi ngày (Hôm nay là ngày bao nhiêu?).' },
+            { id: 50, type: 'fill_in', text: 'He was happy because he was _ _ _ best player.', correctAnswer: 'the', explanation: 'Sử dụng mạo từ "the" trước một tính từ so sánh nhất (best).' },
+            { id: 51, type: 'mcq', text: 'What’s the weather like in winter? - …', options: ['A. It’s hot.', 'B. It hot.', 'C. It’s cold.', 'D. It cold.'], correctAnswer: 'C', explanation: 'Mùa đông thường lạnh, và câu trả lời phải dùng cấu trúc "It\'s..." để miêu tả thời tiết.' },
+            { id: 52, type: 'reorder', text: 'small / She / in a / school. / works', correctAnswer: 'She works in a small school.', explanation: 'Cô ấy làm việc trong một ngôi trường nhỏ.' },
+            { id: 53, type: 'reorder', text: 'Where / students from? / the / are / new', correctAnswer: 'Where are the new students from?', explanation: 'Những học sinh mới đến từ đâu?' },
+            { id: 54, type: 'mcq', text: 'Would you like … biscuits?', options: ['A. some', 'B. an', 'C. a', 'D. one'], correctAnswer: 'A', explanation: '"Biscuits" là danh từ số nhiều, nên dùng "some" (một vài).' },
+            { id: 55, type: 'mcq', text: 'Can you give me a photo … you?', options: ['A. at', 'B. of', 'C. in', 'D. from'], correctAnswer: 'B', explanation: '"A photo of you" có nghĩa là một bức ảnh của bạn.' },
+            { id: 56, type: 'reorder', text: 'What / his hand? / dose / he have / in', correctAnswer: 'What does he have in his hand?', explanation: 'Anh ấy có cái gì trong tay?' },
+            { id: 57, type: 'reorder', text: 'very / film / exciting. / is / The', correctAnswer: 'The film is very exciting.', explanation: 'Bộ phim rất thú vị.' },
+            { id: 58, type: 'fill_in', text: 'It _ _ sunny in Hanoi.', correctAnswer: 'is', explanation: 'Sử dụng động từ to be "is" để miêu tả thời tiết.' },
+            { id: 59, type: 'fill_in', text: 'Let’s make a ci_cle.', correctAnswer: 'r', explanation: 'Từ "circle" (vòng tròn).' },
+            { id: 60, type: 'mcq', text: 'This … my friend, Tom. She is from England.', options: ['A. are', 'B. is', 'C. was', 'D. were'], correctAnswer: 'B', explanation: 'Chủ ngữ "This" (số ít) đi với động từ to be "is".' },
+            // PART 4
+            { id: 61, type: 'reorder', text: 'fruit juice? / you / Would / some / like', correctAnswer: 'Would you like some fruit juice?', explanation: 'Bạn có muốn một chút nước ép trái cây không?' },
+            { id: 62, type: 'reorder', text: 'Don’t / at the hotel / near / the airport. / stay', correctAnswer: 'Don’t stay at the hotel near the airport.', explanation: 'Đừng ở khách sạn gần sân bay.' },
+            { id: 63, type: 'fill_in', text: 'We have Arts _ _ Friday.', correctAnswer: 'on', explanation: 'Sử dụng giới từ "on" trước các ngày trong tuần.' },
+            { id: 64, type: 'mcq', text: 'What do you have on your desk? - … .', options: ['A. He has a notebook', 'B. Lan has a notebook', 'C. I have a notebook', 'D. They have some notebooks'], correctAnswer: 'C', explanation: 'Câu hỏi dùng "you", vì vậy câu trả lời phải dùng "I" (tôi).' },
+            { id: 65, type: 'mcq', text: 'I am … Vietnam.', options: ['A. name', 'B. too', 'C. from', 'D. is'], correctAnswer: 'C', explanation: 'Sử dụng "from" để chỉ quốc gia bạn đến từ (Tôi đến từ Việt Nam).' },
+            { id: 66, type: 'reorder', text: 'cooking / she / vegetable? / Is / some', correctAnswer: 'Is she cooking some vegetable?', explanation: 'Cô ấy có đang nấu rau không?' },
+            { id: 67, type: 'reorder', text: 'go / He / on Sunday. / doesn’t / to school', correctAnswer: 'He doesn’t go to school on Sunday.', explanation: 'Anh ấy không đi học vào Chủ Nhật.' },
+            { id: 68, type: 'fill_in', text: 'What is your fav_ _ _ite sport?', correctAnswer: 'our', explanation: 'Từ "favourite" (yêu thích).' },
+            { id: 69, type: 'mcq', text: 'They’re from Australia. They are … .', options: ['A. French', 'B. American', 'C. Australian', 'D. Cambodian'], correctAnswer: 'C', explanation: 'Từ quốc gia "Australia" (Úc), ta có quốc tịch là "Australian" (người Úc).' },
+            { id: 70, type: 'mcq', text: 'She often … songs in front of her classmates.', options: ['A. sing', 'B. singing', 'C. singer', 'D. sings'], correctAnswer: 'D', explanation: 'Chủ ngữ "She" (ngôi thứ ba số ít) đi với động từ thêm "s" ở thì hiện tại đơn.' },
+            { id: 71, type: 'reorder', text: 'like / I / one. / red / the', correctAnswer: 'I like the red one.', explanation: 'Tôi thích cái màu đỏ.' },
+            { id: 72, type: 'reorder', text: 'What / today? / date / is / the', correctAnswer: 'What is the date today?', explanation: 'Hôm nay là ngày bao nhiêu?' },
+            { id: 73, type: 'fill_in', text: 'W_ _ _ _ is Mary from?', correctAnswer: 'here', explanation: 'Để hỏi về nguồn gốc, ta dùng câu hỏi "Where is... from?" (Mary đến từ đâu?).' },
+            { id: 74, type: 'fill_in', text: 'Are _ _ _ _ _ any pets in Jannie’s house? – Yes, there’s a dog and a cat.', correctAnswer: 'there', explanation: 'Cấu trúc "Are there...?" (Có... không?) dùng để hỏi về sự tồn tại của cái gì đó.' },
+            { id: 75, type: 'reorder', text: 'pink box. / are / in / the / My balls', correctAnswer: 'My balls are in the pink box.', explanation: 'Những quả bóng của tôi ở trong hộp màu hồng.' },
+            { id: 76, type: 'reorder', text: 'can / elephants / The / swim.', correctAnswer: 'The elephants can swim.', explanation: 'Những con voi có thể bơi.' },
+            { id: 77, type: 'fill_in', text: 'What _ _ your favourite game?', correctAnswer: 'is', explanation: 'Chủ ngữ "What" đi với động từ to be "is".' },
+            { id: 78, type: 'mcq', text: 'My little sister likes candies very … .', options: ['A. much', 'B. many', 'C. lot', 'D. some'], correctAnswer: 'A', explanation: 'Sử dụng "very much" để nhấn mạnh mức độ (rất thích).' },
+            { id: 79, type: 'reorder', text: 'your / room? / Music / Is / it', correctAnswer: 'Is it your Music room?', explanation: 'Đây có phải phòng Âm nhạc của bạn không?' },
+            { id: 80, type: 'reorder', text: 'teachers? / your / they / new / Are', correctAnswer: 'Are they your new teachers?', explanation: 'Họ có phải giáo viên mới của bạn không?' },
+            // PART 5
+            { id: 81, type: 'mcq', text: 'Who is the girl … to your sister?', options: ['A. talk', 'B. talking', 'C. to talk', 'D. talks'], correctAnswer: 'B', explanation: 'Sử dụng "talking" (đang nói chuyện) để rút gọn mệnh đề quan hệ (người con gái đang nói chuyện).' },
+            { id: 82, type: 'reorder', text: 'There is / a TV / window. / the / near', correctAnswer: 'There is a TV near the window.', explanation: 'Có một chiếc TV gần cửa sổ.' },
+            { id: 83, type: 'reorder', text: 'There are / pictures / eight / in the classroom.', correctAnswer: 'There are eight pictures in the classroom.', explanation: 'Có tám bức tranh trong lớp học.' },
+            { id: 84, type: 'fill_in', text: 'My father can swim _ _ _ he can’t drive a car.', correctAnswer: 'but', explanation: 'Từ "but" (nhưng) dùng để nối hai ý đối lập.' },
+            { id: 85, type: 'fill_in', text: '_ _ _ _ _ are many big and beautiful shopping centres in Singapore.', correctAnswer: 'There', explanation: 'Sử dụng cấu trúc "There are..." (Có...) để chỉ sự tồn tại của cái gì đó (số nhiều).' },
+            { id: 86, type: 'mcq', text: 'The ninth month of the year is … .', options: ['A. May', 'B. October', 'C. September', 'D. June'], correctAnswer: 'C', explanation: 'Tháng Chín (September) là tháng thứ chín trong năm.' },
+            { id: 87, type: 'mcq', text: 'Is this … school bag? – Yes, it is mine.', options: ['A. My', 'B. your', 'C. you', 'D. His'], correctAnswer: 'B', explanation: 'Để hỏi "có phải cái cặp của bạn không?", ta dùng "your" (của bạn).' },
+            { id: 88, type: 'reorder', text: 'of milk. / would / a packet / I / like', correctAnswer: 'I would like a packet of milk.', explanation: 'Tôi muốn một hộp sữa.' },
+            { id: 89, type: 'reorder', text: 'have on / subjects / What / do you / Monday?', correctAnswer: 'What subjects do you have on Monday?', explanation: 'Bạn có những môn học nào vào thứ Hai?' },
+            { id: 90, type: 'fill_in', text: 'Her school bag is _ _ _ _ _ . It’s not big.', correctAnswer: 'small', explanation: 'Tính từ "small" (nhỏ) trái nghĩa với "big" (lớn).' },
+            { id: 91, type: 'mcq', text: 'I have Arts on … .', options: ['A. Monday', 'B. February', 'C. June', 'D. May'], correctAnswer: 'A', explanation: 'Môn học thường diễn ra vào một ngày trong tuần, ví dụ "Monday" (thứ Hai). Các đáp án khác là tên tháng.' },
+            { id: 92, type: 'mcq', text: 'She … got brown hair.', options: ['A. has', 'B. have', 'C. having', 'D. to have'], correctAnswer: 'A', explanation: 'Cấu trúc "have got" (có) đi với chủ ngữ "She" (ngôi thứ ba số ít) thành "has got".' },
+            { id: 93, type: 'reorder', text: 'like? / What / animals / Nam / does', correctAnswer: 'What animals does Nam like?', explanation: 'Nam thích con vật nào?' },
+            { id: 94, type: 'reorder', text: 'am/ years / I / old. / ten', correctAnswer: 'I am ten years old.', explanation: 'Tôi mười tuổi.' },
+            { id: 95, type: 'mcq', text: 'Let’s …hello to the teacher', options: ['A. go', 'B. say', 'C. know', 'D. to'], correctAnswer: 'B', explanation: 'Cấu trúc "Let\'s + V" (Hãy làm gì đó). "Say hello" có nghĩa là "chào".' },
+            { id: 96, type: 'mcq', text: 'There is … dog in my house', options: ['A. a', 'B. an', 'C. two', 'D. is'], correctAnswer: 'A', explanation: 'Sử dụng mạo từ "a" trước danh từ đếm được số ít bắt đầu bằng phụ âm ("dog").' },
+            { id: 97, type: 'mcq', text: 'Give …. a pen, please.', options: ['A. my', 'B. my’s', 'C. me', 'D. I'], correctAnswer: 'C', explanation: 'Sau động từ "Give", ta cần một tân ngữ "me" (tôi).' },
+            { id: 98, type: 'mcq', text: 'I … reading a book.', options: ['A. is', 'B. are', 'C. am', 'D. am’s'], correctAnswer: 'C', explanation: 'Động từ to be "am" đi với chủ ngữ "I".' },
+            { id: 99, type: 'mcq', text: 'This cake … for you, Mary. – Thank you very much.', options: ['A. Is', 'B. are', 'C. a', 'D. an'], correctAnswer: 'A', explanation: 'Chủ ngữ "This cake" (số ít) đi với động từ to be "is".' },
+            { id: 100, type: 'mcq', text: 'Tommy is my friend. He is a ………………at Quang Trung Primary School.', options: ['A. Woker', 'B. doctor', 'C. farmer', 'D. student'], correctAnswer: 'D', explanation: 'Quang Trung Primary School (trường Tiểu học) là nơi học của học sinh ("student").' }
+        ];
+
+        const questionsContainer = document.getElementById('questions-container');
+        const checkButton = document.getElementById('check-button');
+        const resetButton = document.getElementById('reset-button');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const feedbackList = document.getElementById('feedback-list');
+
+        const renderQuestions = () => {
+            questionsContainer.innerHTML = '';
+            questions.forEach(q => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.id = `q-${q.id}`;
+                
+                let inputHtml = '';
+                if (q.type === 'reorder') {
+                    inputHtml = `<input type="text" id="input-${q.id}" placeholder="Sắp xếp câu..." class="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">`;
+                } else if (q.type === 'fill_in') {
+                    const textParts = q.text.split(/(_+)/);
+                    let displayHtml = '';
+                    textParts.forEach((part, index) => {
+                        if (part.startsWith('_')) {
+                            const placeholderLength = part.length;
+                            const placeholder = '_'.repeat(placeholderLength);
+                            displayHtml += `<input type="text" id="input-${q.id}" placeholder="${placeholder}" class="fill-in-input focus:outline-none focus:border-blue-500">`;
+                        } else {
+                            displayHtml += part;
+                        }
+                    });
+                    inputHtml = `<div>${displayHtml}</div>`;
+                } else if (q.type === 'mcq') {
+                    inputHtml = q.options.map(option => `
+                        <label class="mcq-option flex items-center cursor-pointer">
+                            <input type="radio" name="q-${q.id}" value="${option.split('. ')[0]}" class="mr-3 text-blue-500 focus:ring-blue-500">
+                            <span>${option}</span>
+                        </label>
+                    `).join('');
+                }
+
+                questionDiv.innerHTML = `
+                    <p class="font-medium text-gray-700">Câu ${q.id}: ${q.text}</p>
+                    <div class="mt-2">${inputHtml}</div>
+                    <div id="feedback-${q.id}" class="mt-2 hidden"></div>
+                `;
+                questionsContainer.appendChild(questionDiv);
+            });
+        };
+
+        const checkAnswers = () => {
+            let correctCount = 0;
+            const totalQuestions = questions.length;
+            feedbackList.innerHTML = '';
+            
+            questions.forEach(q => {
+                const feedbackDiv = document.getElementById(`feedback-${q.id}`);
+                feedbackDiv.classList.remove('hidden');
+                
+                let isCorrect = false;
+                let userAnswer = '';
+                
+                if (q.type === 'mcq') {
+                    const selectedOption = document.querySelector(`input[name="q-${q.id}"]:checked`);
+                    userAnswer = selectedOption ? selectedOption.value : null;
+                    isCorrect = userAnswer && userAnswer.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+                } else {
+                    const inputElement = document.getElementById(`input-${q.id}`);
+                    userAnswer = inputElement.value;
+                    isCorrect = userAnswer.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+                }
+
+                if (isCorrect) {
+                    correctCount++;
+                    feedbackDiv.innerHTML = `<span class="correct">Chính xác!</span>`;
+                } else {
+                    feedbackDiv.innerHTML = `
+                        <span class="incorrect">Sai rồi.</span>
+                        <p class="mt-1">Đáp án đúng: <span class="font-bold text-gray-800">${q.correctAnswer}</span></p>
+                        <p class="explanation">Giải thích: ${q.explanation}</p>
+                    `;
+                }
+            });
+            
+            resultsContainer.classList.remove('hidden');
+            scoreElement.textContent = `Bạn đã đúng ${correctCount} / ${totalQuestions} câu.`;
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        };
+        
+        const resetQuiz = () => {
+            const inputs = questionsContainer.querySelectorAll('input');
+            inputs.forEach(input => {
+                if (input.type === 'text') {
+                    input.value = '';
+                } else if (input.type === 'radio') {
+                    input.checked = false;
+                }
+            });
+            
+            const feedbackDivs = questionsContainer.querySelectorAll('[id^="feedback-"]');
+            feedbackDivs.forEach(div => {
+                div.innerHTML = '';
+                div.classList.add('hidden');
+            });
+            
+            resultsContainer.classList.add('hidden');
+        };
+
+        checkButton.addEventListener('click', checkAnswers);
+        resetButton.addEventListener('click', resetQuiz);
+
+        renderQuestions();
+    });
+</script>
+
+</body>
+</html>
